@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Habit Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=SF+Pro+Display:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+
+:root {
+/* iOS system colors */
+–sys-bg:          #000000;
+–sys-bg2:         #1C1C1E;
+–sys-bg3:         #2C2C2E;
+–sys-bg4:         #3A3A3C;
+–sys-label:       #FFFFFF;
+–sys-label2:      rgba(235,235,245,0.6);
+–sys-label3:      rgba(235,235,245,0.3);
+–sys-label4:      rgba(235,235,245,0.18);
+–sys-sep:         rgba(84,84,88,0.65);
+–sys-sep2:        rgba(84,84,88,0.36);
+–sys-blue:        #0A84FF;
+–sys-green:       #30D158;
+–sys-indigo:      #5E5CE6;
+–sys-orange:      #FF9F0A;
+–sys-pink:        #FF375F;
+–sys-purple:      #BF5AF2;
+–sys-red:         #FF453A;
+–sys-teal:        #5AC8FA;
+–sys-yellow:      #FFD60A;
+–sys-mint:        #63E6E2;
+–r:  13px;
+–rl: 16px;
+}
+
+html { background: var(–sys-bg); }
+body {
+font-family: -apple-system, BlinkMacSystemFont, ‘SF Pro Display’, ‘Helvetica Neue’, sans-serif;
+background: var(–sys-bg);
+color: var(–sys-label);
+min-height: 100vh;
+padding-bottom: 110px;
+-webkit-font-smoothing: antialiased;
+}
+
+/* ── LARGE TITLE NAV (iOS style) ── */
+.nav-spacer { height: env(safe-area-inset-top, 44px); }
+.nav {
+position: sticky; top: 0; z-index: 200;
+background: rgba(0,0,0,0.72);
+backdrop-filter: saturate(180%) blur(20px);
+-webkit-backdrop-filter: saturate(180%) blur(20px);
+border-bottom: 0.5px solid var(–sys-sep);
+}
+.nav-inner {
+display: flex; align-items: center; justify-content: space-between;
+padding: 11px 16px 12px;
+}
+.nav-title { font-size: 17px; font-weight: 600; letter-spacing: -0.4px; }
+.streak-pill {
+display: flex; align-items: center; gap: 5px;
+background: rgba(255,159,10,0.18);
+border: 0.5px solid rgba(255,159,10,0.35);
+border-radius: 99px;
+padding: 5px 12px;
+font-size: 13px; font-weight: 600;
+color: var(–sys-orange);
+}
+
+/* ── PAGE ── */
+.pg { padding: 0 16px; }
+
+/* ── SECTION HEADER (iOS grouped style) ── */
+.sh {
+font-size: 13px; font-weight: 400;
+color: var(–sys-label2);
+padding: 22px 4px 7px;
+letter-spacing: 0.1px;
+}
+.sh-upper {
+font-size: 11px; font-weight: 600;
+color: var(–sys-label3);
+text-transform: uppercase;
+letter-spacing: 0.6px;
+padding: 20px 4px 7px;
+}
+
+/* ── GROUPED CARD (iOS grouped inset style) ── */
+.card {
+background: var(–sys-bg2);
+border-radius: var(–rl);
+overflow: hidden;
+margin-bottom: 10px;
+}
+.card-row {
+display: flex; align-items: center;
+padding: 12px 16px;
+border-bottom: 0.5px solid var(–sys-sep2);
+gap: 12px; min-height: 44px;
+}
+.card-row:last-child { border-bottom: none; }
+.row-icon {
+width: 30px; height: 30px; border-radius: 7px;
+display: flex; align-items: center; justify-content: center;
+font-size: 15px; flex-shrink: 0;
+}
+.row-label { font-size: 17px; flex: 1; }
+.row-value { font-size: 17px; color: var(–sys-label2); }
+.row-value.blue   { color: var(–sys-blue); font-weight: 600; }
+.row-value.green  { color: var(–sys-green); font-weight: 600; }
+.row-value.orange { color: var(–sys-orange); font-weight: 600; }
+.row-value.purple { color: var(–sys-purple); font-weight: 600; }
+.row-value.teal   { color: var(–sys-teal); font-weight: 600; }
+.row-value.yellow { color: var(–sys-yellow); font-weight: 700; font-size: 19px; }
+
+/* ── HERO TROPHY CARD ── */
+.trophy-hero {
+background: var(–sys-bg2);
+border-radius: var(–rl);
+padding: 18px 18px 20px;
+margin-bottom: 10px;
+position: relative;
+overflow: hidden;
+}
+.trophy-hero::before {
+content: ‘’;
+position: absolute; inset: 0;
+background: linear-gradient(135deg, rgba(94,92,230,0.08) 0%, rgba(90,200,250,0.06) 50%, rgba(255,214,10,0.05) 100%);
+pointer-events: none;
+}
+.th-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 14px; }
+.th-label { font-size: 13px; font-weight: 500; color: var(–sys-label2); text-transform: uppercase; letter-spacing: 0.5px; }
+.th-count {
+background: var(–sys-bg3); border-radius: 99px;
+padding: 3px 10px; font-size: 12px; font-weight: 600; color: var(–sys-label2);
+}
+.th-trophies {
+display: flex; flex-wrap: wrap; gap: 8px;
+align-items: center; min-height: 44px;
+}
+.th-empty { font-size: 14px; color: var(–sys-label3); font-weight: 400; }
+
+/* Trophy glows */
+.t-week {
+font-size: 30px; display: inline-block; line-height: 1;
+filter: drop-shadow(0 0 8px rgba(90,200,250,1)) drop-shadow(0 0 18px rgba(90,200,250,0.6)) drop-shadow(0 0 30px rgba(94,92,230,0.4));
+animation: gWeek 2.2s ease-in-out infinite;
+}
+.t-month {
+font-size: 34px; display: inline-block; line-height: 1;
+filter: drop-shadow(0 0 10px rgba(255,214,10,1)) drop-shadow(0 0 22px rgba(255,159,10,0.8)) drop-shadow(0 0 40px rgba(255,159,10,0.4));
+animation: gMonth 1.8s ease-in-out infinite;
+}
+.t-week-lost  { font-size: 24px; display: inline-block; opacity: 0.3; filter: grayscale(0.8); }
+.t-month-lost { font-size: 28px; display: inline-block; opacity: 0.3; filter: grayscale(0.8); }
+
+@keyframes gWeek {
+0%,100% { filter: drop-shadow(0 0 8px rgba(90,200,250,1)) drop-shadow(0 0 18px rgba(90,200,250,.6)); transform: scale(1); }
+50%      { filter: drop-shadow(0 0 14px rgba(140,220,255,1)) drop-shadow(0 0 28px rgba(90,200,250,.9)); transform: scale(1.05); }
+}
+@keyframes gMonth {
+0%,100% { filter: drop-shadow(0 0 10px rgba(255,214,10,1)) drop-shadow(0 0 22px rgba(255,159,10,.8)); transform: scale(1); }
+50%      { filter: drop-shadow(0 0 18px rgba(255,230,60,1)) drop-shadow(0 0 36px rgba(255,214,10,1)); transform: scale(1.06); }
+}
+
+/* Progress bar inside trophy card */
+.th-prog-wrap { margin-top: 16px; }
+.th-prog-row { display: flex; justify-content: space-between; font-size: 12px; color: var(–sys-label3); margin-bottom: 6px; }
+.th-prog-bg { height: 4px; background: var(–sys-bg4); border-radius: 99px; overflow: hidden; }
+.th-prog-fill {
+height: 100%;
+background: linear-gradient(90deg, var(–sys-indigo), var(–sys-teal));
+border-radius: 99px;
+transition: width 0.6s cubic-bezier(.4,0,.2,1);
+}
+
+/* ── WEEK CALENDAR ── */
+.cal-card {
+background: var(–sys-bg2);
+border-radius: var(–rl);
+padding: 16px 16px 18px;
+margin-bottom: 10px;
+}
+.cal-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.cal-month-label { font-size: 17px; font-weight: 600; letter-spacing: -0.3px; }
+.cal-nav { display: flex; gap: 6px; }
+.cal-nav-btn {
+width: 30px; height: 30px; border-radius: 99px;
+background: var(–sys-bg3); border: none;
+color: var(–sys-blue); font-size: 16px; font-weight: 500;
+display: flex; align-items: center; justify-content: center;
+cursor: pointer; transition: opacity .15s;
+}
+.cal-nav-btn:active { opacity: .6; }
+.cal-day-hdrs { display: grid; grid-template-columns: repeat(7,1fr); margin-bottom: 4px; }
+.cal-day-hdr { text-align: center; font-size: 11px; font-weight: 600; color: var(–sys-label3); padding: 2px 0; text-transform: uppercase; }
+.cal-grid { display: grid; grid-template-columns: repeat(7,1fr); gap: 4px; }
+.cal-cell {
+display: flex; flex-direction: column; align-items: center;
+padding: 7px 2px 5px; border-radius: 11px; min-height: 56px;
+cursor: pointer; transition: background .1s; -webkit-user-select: none;
+}
+.cal-cell:active { background: var(–sys-bg4); }
+.cal-cell.is-today .cal-num {
+background: var(–sys-blue);
+color: #fff;
+width: 30px; height: 30px; border-radius: 50%;
+display: flex; align-items: center; justify-content: center;
+}
+.cal-cell.is-sel { background: rgba(10,132,255,0.15); outline: 1px solid rgba(10,132,255,0.4); }
+.cal-cell.is-future { opacity: .28; pointer-events: none; }
+.cal-num { font-size: 16px; font-weight: 400; width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; letter-spacing: -0.3px; }
+.cal-check { font-size: 14px; margin-top: 2px; line-height: 1; }
+
+/* ── DAY SHEET ── */
+.day-sheet {
+background: var(–sys-bg2);
+border-radius: var(–rl);
+overflow: hidden;
+margin-bottom: 10px;
+border: 0.5px solid rgba(10,132,255,0.3);
+box-shadow: 0 0 0 1px rgba(10,132,255,0.08), 0 8px 32px rgba(10,132,255,0.1);
+}
+.ds-header {
+background: rgba(10,132,255,0.1);
+padding: 12px 16px;
+display: flex; align-items: center; justify-content: space-between;
+border-bottom: 0.5px solid rgba(10,132,255,0.2);
+}
+.ds-date { font-size: 15px; font-weight: 600; color: var(–sys-blue); }
+.ds-close {
+width: 28px; height: 28px; border-radius: 99px;
+background: var(–sys-bg3); border: none; color: var(–sys-label2);
+font-size: 16px; display: flex; align-items: center; justify-content: center; cursor: pointer;
+}
+.ds-body { padding: 14px 16px; }
+.ds-btn {
+width: 100%; padding: 14px; border: none; border-radius: var(–r);
+font-size: 17px; font-weight: 600; font-family: inherit; cursor: pointer; transition: all .15s;
+}
+.ds-btn.mark   { background: var(–sys-blue); color: #fff; }
+.ds-btn.unmark { background: rgba(255,69,58,0.12); color: var(–sys-red); border: 0.5px solid rgba(255,69,58,0.3); }
+.ds-btn:active { opacity: .8; transform: scale(.98); }
+
+/* ── STATS ROW ── */
+.stats-row {
+display: grid; grid-template-columns: 1fr 1fr;
+gap: 10px; margin-bottom: 10px;
+}
+.stat-tile {
+background: var(–sys-bg2);
+border-radius: var(–rl); padding: 14px 16px;
+position: relative; overflow: hidden;
+}
+.stat-tile::after {
+content: ‘’; position: absolute;
+top: -16px; right: -16px;
+width: 56px; height: 56px; border-radius: 50%; opacity: .08;
+}
+.stat-tile.blue::after   { background: var(–sys-blue); }
+.stat-tile.orange::after { background: var(–sys-orange); }
+.stat-tile.green::after  { background: var(–sys-green); }
+.stat-tile.purple::after { background: var(–sys-purple); }
+.st-icon { font-size: 22px; margin-bottom: 8px; }
+.st-val {
+font-size: 28px; font-weight: 700; letter-spacing: -0.8px; line-height: 1; margin-bottom: 4px;
+}
+.st-val.blue   { color: var(–sys-blue); }
+.st-val.orange { color: var(–sys-orange); }
+.st-val.green  { color: var(–sys-green); }
+.st-val.purple { color: var(–sys-purple); }
+.st-lbl { font-size: 12px; color: var(–sys-label2); font-weight: 500; }
+
+/* ── PROGRESS CARD ── */
+.prog-card { background: var(–sys-bg2); border-radius: var(–rl); padding: 16px 16px; margin-bottom: 10px; }
+.prog-item { margin-bottom: 14px; }
+.prog-item:last-child { margin-bottom: 0; }
+.prog-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
+.prog-label { font-size: 15px; font-weight: 500; }
+.prog-pct { font-size: 13px; font-weight: 600; }
+.prog-bg { height: 5px; background: var(–sys-bg4); border-radius: 99px; overflow: hidden; }
+.prog-fill { height: 100%; border-radius: 99px; transition: width .6s cubic-bezier(.4,0,.2,1); }
+.prog-fill.blue { background: linear-gradient(90deg, var(–sys-blue), var(–sys-teal)); }
+.prog-fill.gold { background: linear-gradient(90deg, var(–sys-orange), var(–sys-yellow)); }
+
+/* ── TROPHY HISTORY ── */
+.hist-card { background: var(–sys-bg2); border-radius: var(–rl); overflow: hidden; margin-bottom: 10px; }
+.hist-row {
+display: flex; align-items: center;
+padding: 12px 16px; gap: 12px;
+border-bottom: 0.5px solid var(–sys-sep2);
+}
+.hist-row:last-child { border-bottom: none; }
+.hist-icon-wrap {
+width: 36px; height: 36px; border-radius: 9px;
+display: flex; align-items: center; justify-content: center;
+font-size: 18px; flex-shrink: 0;
+background: var(–sys-bg3);
+opacity: .55;
+}
+.hist-info { flex: 1; min-width: 0; }
+.hist-title { font-size: 15px; font-weight: 500; }
+.hist-sub { font-size: 12px; color: var(–sys-label3); margin-top: 2px; }
+.hist-badge {
+background: var(–sys-bg3); border-radius: 6px;
+padding: 3px 8px; font-size: 11px; font-weight: 600;
+color: var(–sys-label3); flex-shrink: 0;
+}
+.hist-empty { padding: 32px 16px; text-align: center; font-size: 14px; color: var(–sys-label3); }
+
+/* ── BOTTOM BAR ── */
+.bottom-bar {
+position: fixed; bottom: 0; left: 0; right: 0;
+padding: 10px 16px calc(env(safe-area-inset-bottom,0px) + 10px);
+background: rgba(0,0,0,0.82);
+backdrop-filter: saturate(180%) blur(20px);
+-webkit-backdrop-filter: saturate(180%) blur(20px);
+border-top: 0.5px solid var(–sys-sep);
+}
+.main-btn {
+width: 100%; padding: 15px; border: none;
+border-radius: var(–rl);
+font-size: 17px; font-weight: 600; font-family: inherit;
+cursor: pointer; transition: all .18s; letter-spacing: -0.2px;
+display: flex; align-items: center; justify-content: center; gap: 8px;
+}
+.main-btn.off { background: var(–sys-blue); color: #fff; }
+.main-btn.on  { background: rgba(48,209,88,0.15); color: var(–sys-green); border: 0.5px solid rgba(48,209,88,0.35); }
+.main-btn:active { transform: scale(.97); opacity: .85; }
+
+/* ── POPUP / TOAST ── */
+.popup {
+position: fixed; top: calc(env(safe-area-inset-top,44px) + 12px); left: 50%;
+transform: translateX(-50%) scale(0.9);
+background: rgba(28,28,30,0.96);
+backdrop-filter: saturate(180%) blur(24px);
+-webkit-backdrop-filter: saturate(180%) blur(24px);
+border: 0.5px solid rgba(255,255,255,.1);
+border-radius: 18px; padding: 14px 22px;
+text-align: center; z-index: 999;
+opacity: 0; pointer-events: none;
+transition: all .4s cubic-bezier(.34,1.56,.64,1);
+min-width: 200px;
+box-shadow: 0 8px 40px rgba(0,0,0,.5);
+}
+.popup.show { opacity: 1; transform: translateX(-50%) scale(1); }
+.popup-e { font-size: 40px; margin-bottom: 6px; line-height: 1; }
+.popup-t { font-size: 15px; font-weight: 700; letter-spacing: -0.3px; }
+.popup-s { font-size: 13px; color: var(–sys-label2); margin-top: 3px; }
+
+/* ── DIVIDER ── */
+.divider { height: 0.5px; background: var(–sys-sep2); margin: 0 16px; }
+
+@keyframes fadeUp { from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);} }
+.fu { animation: fadeUp .22s ease both; }
+</style>
+
+</head>
+<body>
+
+<div class="nav-spacer"></div>
+<div class="nav">
+  <div class="nav-inner">
+    <div class="nav-title">Hábito Diario</div>
+    <div class="streak-pill">🔥 <span id="streakNum">0</span> días</div>
+  </div>
+</div>
+
+<div class="pg">
+
+  <!-- ACTIVE TROPHIES HERO -->
+
+  <div class="sh-upper">Trofeos activos</div>
+  <div class="trophy-hero">
+    <div class="th-top">
+      <div class="th-label">Racha actual</div>
+      <div class="th-count" id="activeCt">0 trofeos</div>
+    </div>
+    <div class="th-trophies" id="activeRow">
+      <span class="th-empty">Completá 7 días seguidos para ganar tu primera estrella ✨</span>
+    </div>
+    <div class="th-prog-wrap">
+      <div class="th-prog-row">
+        <span id="progLeft">0 días en racha</span>
+        <span id="progRight">próximo en 7 días</span>
+      </div>
+      <div class="th-prog-bg"><div class="th-prog-fill" id="progFill" style="width:0%"></div></div>
+    </div>
+  </div>
+
+  <!-- CALENDAR -->
+
+  <div class="sh-upper">Semana</div>
+  <div class="cal-card">
+    <div class="cal-top">
+      <div class="cal-month-label" id="calMonth">—</div>
+      <div class="cal-nav">
+        <button class="cal-nav-btn" onclick="shiftWeek(-1)">‹</button>
+        <button class="cal-nav-btn" onclick="shiftWeek(1)">›</button>
+      </div>
+    </div>
+    <div class="cal-day-hdrs">
+      <div class="cal-day-hdr">lun</div><div class="cal-day-hdr">mar</div>
+      <div class="cal-day-hdr">mié</div><div class="cal-day-hdr">jue</div>
+      <div class="cal-day-hdr">vie</div><div class="cal-day-hdr">sáb</div>
+      <div class="cal-day-hdr">dom</div>
+    </div>
+    <div class="cal-grid" id="calGrid"></div>
+  </div>
+
+  <!-- DAY SHEET -->
+
+  <div id="daySheetWrap"></div>
+
+  <!-- STATS TILES -->
+
+  <div class="sh-upper">Estadísticas</div>
+  <div class="stats-row">
+    <div class="stat-tile blue">
+      <div class="st-icon">⚡️</div>
+      <div class="st-val blue" id="stStreak">0</div>
+      <div class="st-lbl">Racha actual</div>
+    </div>
+    <div class="stat-tile orange">
+      <div class="st-icon">🎯</div>
+      <div class="st-val orange" id="stNext">7</div>
+      <div class="st-lbl">Días al próximo</div>
+    </div>
+  </div>
+  <div class="stats-row">
+    <div class="stat-tile green">
+      <div class="st-icon">📅</div>
+      <div class="st-val green" id="stWeek">0</div>
+      <div class="st-lbl">Esta semana</div>
+    </div>
+    <div class="stat-tile purple">
+      <div class="st-icon">🗓</div>
+      <div class="st-val purple" id="stMonth">0</div>
+      <div class="st-lbl">Este mes</div>
+    </div>
+  </div>
+
+  <!-- PROGRESS -->
+
+  <div class="prog-card">
+    <div class="prog-item">
+      <div class="prog-top">
+        <div class="prog-label">Semana actual</div>
+        <div class="prog-pct" style="color:var(--sys-teal)" id="weekPct">0 / 7</div>
+      </div>
+      <div class="prog-bg"><div class="prog-fill blue" id="weekBar" style="width:0%"></div></div>
+    </div>
+    <div class="prog-item">
+      <div class="prog-top">
+        <div class="prog-label">Mes actual</div>
+        <div class="prog-pct" style="color:var(--sys-yellow)" id="monthPct">0 / 30</div>
+      </div>
+      <div class="prog-bg"><div class="prog-fill gold" id="monthBar" style="width:0%"></div></div>
+    </div>
+  </div>
+
+  <!-- TROPHY HISTORY -->
+
+  <div class="sh-upper">Historial de trofeos</div>
+  <div class="hist-card" id="histCard">
+    <div class="hist-empty">Los trofeos perdidos aparecerán acá</div>
+  </div>
+
+</div>
+
+<!-- BOTTOM BAR -->
+
+<div class="bottom-bar">
+  <button class="main-btn off" id="mainBtn" onclick="toggleToday()">
+    <span id="mainBtnText">✓&nbsp; Marcar hoy</span>
+  </button>
+</div>
+
+<!-- POPUP -->
+
+<div class="popup" id="pop">
+  <div class="popup-e" id="popE">✨</div>
+  <div class="popup-t" id="popT">¡Nuevo trofeo!</div>
+  <div class="popup-s" id="popS">7 días seguidos</div>
+</div>
+
+<script>
+const MONTHS  = ["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
+const DAYS_ES = ["Domingo","Lunes","Martes","Miércoles","Jueves","Viernes","Sábado"];
+
+let checks    = {};    // { "YYYY-MM-DD": true }
+let trophyLog = [];   // [ { type, earnedOn, streak, lost, lostOn } ]
+let weekOff   = 0;
+let selDay    = null;
+let popTimer  = null;
+
+function load(){
+  try{ checks    = JSON.parse(localStorage.getItem('hbt_c3')||'{}'); }catch(e){ checks={}; }
+  try{ trophyLog = JSON.parse(localStorage.getItem('hbt_tl3')||'[]'); }catch(e){ trophyLog=[]; }
+}
+function save(){
+  localStorage.setItem('hbt_c3',  JSON.stringify(checks));
+  localStorage.setItem('hbt_tl3', JSON.stringify(trophyLog));
+}
+
+// ── HELPERS ──
+function toKey(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function todayKey(){ return toKey(new Date()); }
+function addDays(d,n){ const r=new Date(d); r.setDate(r.getDate()+n); return r; }
+function mondayOf(d){ const r=new Date(d); r.setHours(0,0,0,0); r.setDate(r.getDate()-((r.getDay()+6)%7)); return r; }
+function weekMon(){ return addDays(mondayOf(new Date()), weekOff*7); }
+function isDone(k){ return !!checks[k]; }
+function daysInMonth(y,m){ return new Date(y,m,0).getDate(); }
+function fmtFull(k){ const d=new Date(k+'T12:00:00'); return DAYS_ES[d.getDay()]+', '+d.getDate()+' de '+MONTHS[d.getMonth()]; }
+function fmtShort(k){ const d=new Date(k+'T12:00:00'); return d.getDate()+' '+MONTHS[d.getMonth()].slice(0,3); }
+
+// ── STREAK ──
+function calcStreak(){
+  let d=new Date(); d.setHours(0,0,0,0);
+  if(!isDone(toKey(d))) d.setDate(d.getDate()-1);
+  let s=0; while(isDone(toKey(d))){ s++; d.setDate(d.getDate()-1); } return s;
+}
+
+// ── TROPHIES FROM STREAK ──
+function trophiesFromStreak(s){ return { months: Math.floor(s/30), weeks: Math.floor((s%30)/7) }; }
+
+// ── UPDATE TROPHY LOG ──
+function updateTrophyLog(){
+  const streak = calcStreak();
+  const tk = todayKey();
+  const { weeks, months } = trophiesFromStreak(streak);
+
+  const active = trophyLog.filter(t=>!t.lost);
+  const aWeeks = active.filter(t=>t.type==='week').length;
+  const aMonths= active.filter(t=>t.type==='month').length;
+
+  // If streak broke, mark all active as lost
+  if(streak===0 && active.length>0){
+    trophyLog.forEach(t=>{ if(!t.lost){ t.lost=true; t.lostOn=tk; } });
+    return;
+  }
+
+  if(streak>0){
+    // Award new month trophies
+    for(let i=0; i<(months-aMonths); i++)
+      trophyLog.push({ type:'month', earnedOn:tk, streak, lost:false, lostOn:null });
+    // Award new week trophies
+    for(let i=0; i<(weeks-aWeeks); i++)
+      trophyLog.push({ type:'week', earnedOn:tk, streak, lost:false, lostOn:null });
+
+    // Remove excess if user unmarked days
+    const newActive = trophyLog.filter(t=>!t.lost);
+    const nw=newActive.filter(t=>t.type==='week').length;
+    const nm=newActive.filter(t=>t.type==='month').length;
+    if(nm>months){ let r=nm-months; for(let i=trophyLog.length-1;i>=0&&r>0;i--) if(!trophyLog[i].lost&&trophyLog[i].type==='month'){trophyLog.splice(i,1);r--;} }
+    if(nw>weeks){  let r=nw-weeks;  for(let i=trophyLog.length-1;i>=0&&r>0;i--) if(!trophyLog[i].lost&&trophyLog[i].type==='week') {trophyLog.splice(i,1);r--;} }
+  }
+}
+
+// ── RENDER ACTIVE TROPHIES ──
+function renderActiveTrophies(){
+  const streak = calcStreak();
+  const { weeks, months } = trophiesFromStreak(streak);
+  const total = weeks + months;
+
+  document.getElementById('activeCt').textContent = total + (total===1?' trofeo':' trofeos');
+  const row = document.getElementById('activeRow');
+
+  if(!total){
+    row.innerHTML='<span class="th-empty">Completá 7 días seguidos para ganar tu primera estrella ✨</span>';
+  } else {
+    let h='';
+    for(let i=0;i<months;i++) h+='<span class="t-month">⭐️</span>';
+    for(let i=0;i<weeks;i++)  h+='<span class="t-week">✨</span>';
+    row.innerHTML=h;
+  }
+
+  // Progress to next trophy
+  const toNext7 = 7 - (streak % 7);
+  const pct = ((streak % 7) / 7) * 100;
+  document.getElementById('progFill').style.width = Math.max(pct, streak>0?2:0) + '%';
+  document.getElementById('progLeft').textContent  = streak + ' días en racha';
+  document.getElementById('progRight').textContent = streak>=1&&toNext7<7 ? toNext7+' días al próximo' : 'próximo en 7 días';
+}
+
+// ── RENDER CALENDAR ──
+function renderCal(){
+  const mon=weekMon(), thu=addDays(mon,3);
+  document.getElementById('calMonth').textContent = MONTHS[thu.getMonth()]+' '+thu.getFullYear();
+  const tk=todayKey(), now=new Date(); now.setHours(23,59,59,0);
+  const grid=document.getElementById('calGrid'); grid.innerHTML='';
+  for(let i=0;i<7;i++){
+    const d=addDays(mon,i), k=toKey(d);
+    const cell=document.createElement('div');
+    let cls='cal-cell';
+    if(k===tk)     cls+=' is-today';
+    if(d>now)      cls+=' is-future';
+    if(k===selDay) cls+=' is-sel';
+    cell.className=cls; cell.onclick=()=>selectDay(k);
+
+    const num=document.createElement('div'); num.className='cal-num'; num.textContent=d.getDate(); cell.appendChild(num);
+    if(isDone(k)){
+      const ch=document.createElement('div'); ch.className='cal-check';
+      ch.textContent='🪙'; cell.appendChild(ch);
+    }
+    grid.appendChild(cell);
+  }
+}
+
+// ── DAY SHEET ──
+function selectDay(k){
+  if(selDay===k){ selDay=null; renderCal(); hideDaySheet(); return; }
+  selDay=k; renderCal(); showDaySheet(k);
+}
+function hideDaySheet(){ document.getElementById('daySheetWrap').innerHTML=''; }
+function showDaySheet(k){
+  const done=isDone(k);
+  const w=document.getElementById('daySheetWrap');
+  w.innerHTML=
+    '<div class="day-sheet fu">'+
+      '<div class="ds-header">'+
+        '<div class="ds-date">'+fmtFull(k)+'</div>'+
+        '<button class="ds-close" onclick="selectDay(\''+k+'\')">✕</button>'+
+      '</div>'+
+      '<div class="ds-body">'+
+        '<button class="ds-btn '+(done?'unmark':'mark')+'" onclick="toggleDay(\''+k+'\')">'+
+          (done ? '✕  Desmarcar este día' : '✓  Marcar como completado')+
+        '</button>'+
+      '</div>'+
+    '</div>';
+  setTimeout(()=>w.scrollIntoView({behavior:'smooth',block:'nearest'}),80);
+}
+
+// ── TOGGLE DAY ──
+function toggleDay(k){
+  const prev = trophiesFromStreak(calcStreak());
+  checks[k] = !checks[k];
+  if(!checks[k]) delete checks[k];
+  updateTrophyLog(); save();
+
+  const curr = trophiesFromStreak(calcStreak());
+  if(isDone(k)||checks[k]){
+    if(curr.months>prev.months)      setTimeout(()=>toast('⭐️','¡30 días seguidos!','Estrella dorada ganada'),300);
+    else if(curr.weeks>prev.weeks)   setTimeout(()=>toast('✨','¡7 días seguidos!','¡Nueva estrella ganada!'),300);
+    else { const s=calcStreak(); if(s>0&&s%10===0) setTimeout(()=>toast('🔥','¡'+s+' días!','Racha increíble'),300); else setTimeout(()=>toast('🪙','¡Día marcado!','Seguí así'),300); }
+  }
+  if(selDay===k) showDaySheet(k);
+  render();
+}
+
+function toggleToday(){ toggleDay(todayKey()); }
+
+// ── BOTTOM BUTTON ──
+function renderBtn(){
+  const done=isDone(todayKey());
+  document.getElementById('mainBtn').className='main-btn '+(done?'on':'off');
+  document.getElementById('mainBtnText').textContent=done?'✓  Completado hoy':'✓  Marcar hoy';
+}
+
+// ── STATS ──
+function renderStats(){
+  const streak=calcStreak();
+  const mon=weekMon(); let wDays=0; for(let i=0;i<7;i++) if(isDone(toKey(addDays(mon,i)))) wDays++;
+  const n=new Date(),y=n.getFullYear(),mo=String(n.getMonth()+1).padStart(2,'0');
+  const mDays=Object.keys(checks).filter(k=>k.startsWith(y+'-'+mo+'-')&&isDone(k)).length;
+  const dim=daysInMonth(y,parseInt(mo));
+  const toNext = streak===0 ? 7 : 7-(streak%7===0?7:streak%7);
+
+  document.getElementById('streakNum').textContent  = streak;
+  document.getElementById('stStreak').textContent   = streak;
+  document.getElementById('stNext').textContent     = toNext;
+  document.getElementById('stWeek').textContent     = wDays;
+  document.getElementById('stMonth').textContent    = mDays;
+  document.getElementById('weekPct').textContent    = wDays+' / 7';
+  document.getElementById('weekBar').style.width    = (wDays/7*100)+'%';
+  document.getElementById('monthPct').textContent   = mDays+' / '+dim;
+  document.getElementById('monthBar').style.width   = (mDays/dim*100)+'%';
+}
+
+// ── TROPHY HISTORY ──
+function renderHistory(){
+  const lost=trophyLog.filter(t=>t.lost).slice().reverse();
+  const card=document.getElementById('histCard');
+  if(!lost.length){ card.innerHTML='<div class="hist-empty">Los trofeos perdidos aparecerán acá</div>'; return; }
+  card.innerHTML='';
+  lost.forEach((t,i)=>{
+    const row=document.createElement('div'); row.className='hist-row fu'; row.style.animationDelay=i*15+'ms';
+    row.innerHTML=
+      '<div class="hist-icon-wrap">'+(t.type==='month'?'⭐️':'✨')+'</div>'+
+      '<div class="hist-info">'+
+        '<div class="hist-title">'+(t.type==='month'?'30 días seguidos':'7 días seguidos')+'</div>'+
+        '<div class="hist-sub">Racha de '+t.streak+' días · ganado '+fmtShort(t.earnedOn)+'</div>'+
+      '</div>'+
+      '<div class="hist-badge">Perdido '+fmtShort(t.lostOn)+'</div>';
+    card.appendChild(row);
+  });
+}
+
+// ── TOAST ──
+function toast(e,t,s){
+  if(popTimer) clearTimeout(popTimer);
+  document.getElementById('popE').textContent=e;
+  document.getElementById('popT').textContent=t;
+  document.getElementById('popS').textContent=s;
+  const p=document.getElementById('pop'); p.classList.add('show');
+  popTimer=setTimeout(()=>p.classList.remove('show'),2600);
+}
+
+function shiftWeek(dir){ weekOff+=dir; renderCal(); }
+
+function render(){
+  updateTrophyLog();
+  renderActiveTrophies();
+  renderCal();
+  renderStats();
+  renderBtn();
+  renderHistory();
+}
+
+load(); render();
+</script>
+
+</body>
+</html>
